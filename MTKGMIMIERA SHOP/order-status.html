@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order Status – MTKGMIMIERAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Barlow+Condensed:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#0a0a0a;--surface:#111;--card:#181818;
+      --border:#2a2a2a;--accent:#ff6b00;--accent2:#ffaa00;
+      --steel:#8fa3b1;--white:#f0ece4;--muted:#666;
+      --ok:#44cc88;--transit:#3b9eff;
+      --font-head:'Black Han Sans',sans-serif;
+      --font-body:'Barlow Condensed',sans-serif;
+      --font-mono:'Share Tech Mono',monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--white);font-family:var(--font-body);min-height:100vh}
+
+    nav{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 3rem;height:68px;
+      background:rgba(10,10,10,.95);border-bottom:1px solid var(--border);
+      position:sticky;top:0;z-index:100;
+    }
+    .nav-logo{font-family:var(--font-head);font-size:1.5rem;letter-spacing:3px;color:var(--white);text-decoration:none}
+    .nav-logo span{color:var(--accent)}
+    .nav-actions{display:flex;gap:1rem}
+    .nav-btn{
+      font-family:var(--font-mono);font-size:.75rem;letter-spacing:2px;
+      padding:.5rem 1.2rem;border:1px solid var(--border);
+      color:var(--muted);background:none;cursor:pointer;transition:all .2s;
+      text-decoration:none;
+    }
+    .nav-btn:hover,.nav-btn.primary{border-color:var(--accent);color:var(--accent)}
+    .nav-btn.primary{background:var(--accent);color:#000}
+
+    /* SUCCESS BANNER */
+    .success-banner{
+      background:linear-gradient(90deg,rgba(68,204,136,.12),rgba(255,107,0,.08));
+      border-bottom:1px solid rgba(68,204,136,.25);
+      padding:1.5rem 3rem;
+      display:flex;align-items:center;gap:1.5rem;
+    }
+    .success-icon{
+      width:52px;height:52px;border-radius:50%;
+      background:rgba(68,204,136,.2);border:2px solid var(--ok);
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.5rem;flex-shrink:0;
+      animation:pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(68,204,136,.3)}50%{box-shadow:0 0 0 12px rgba(68,204,136,0)}}
+    .success-text h2{font-family:var(--font-head);font-size:1.4rem;letter-spacing:1px;margin-bottom:.2rem}
+    .success-text p{font-family:var(--font-mono);font-size:.75rem;color:var(--muted);letter-spacing:1px}
+    .success-text .oid{color:var(--accent);font-weight:bold}
+
+    .page-body{max-width:1100px;margin:0 auto;padding:2.5rem 3rem}
+    .page-grid{display:grid;grid-template-columns:1fr 340px;gap:2rem}
+
+    /* ── TRACKING CARD ── */
+    .track-card{
+      background:var(--card);border:1px solid var(--border);margin-bottom:1.5rem;overflow:hidden
+    }
+    .card-head{
+      padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .card-head h2{font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px}
+    .card-body{padding:2rem 2rem}
+
+    /* HORIZONTAL STEP BAR */
+    .track-bar{
+      display:flex;align-items:flex-start;justify-content:space-between;
+      position:relative;margin-bottom:2.5rem;
+    }
+    .track-bar::before{
+      content:'';position:absolute;
+      left:0;right:0;top:20px;height:3px;
+      background:var(--border);z-index:0;
+    }
+    .track-progress{
+      position:absolute;
+      left:0;top:20px;height:3px;
+      background:linear-gradient(90deg,var(--ok),var(--accent));
+      transition:width 1.5s cubic-bezier(.4,0,.2,1);
+      z-index:1;
+    }
+    .track-step{
+      display:flex;flex-direction:column;align-items:center;gap:.6rem;
+      flex:1;position:relative;z-index:2;
+    }
+    .ts-dot{
+      width:42px;height:42px;border-radius:50%;
+      border:3px solid var(--border);
+      background:var(--card);
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.1rem;transition:all .5s;
+    }
+    .track-step.done .ts-dot{
+      border-color:var(--ok);background:rgba(68,204,136,.15);
+      box-shadow:0 0 0 6px rgba(68,204,136,.1);
+    }
+    .track-step.current .ts-dot{
+      border-color:var(--accent);background:rgba(255,107,0,.15);
+      box-shadow:0 0 0 6px rgba(255,107,0,.1);
+      animation:pulse-orange 2s ease-in-out infinite;
+    }
+    @keyframes pulse-orange{0%,100%{box-shadow:0 0 0 6px rgba(255,107,0,.1)}50%{box-shadow:0 0 0 14px rgba(255,107,0,0)}}
+    .ts-label{
+      font-family:var(--font-mono);font-size:.65rem;letter-spacing:1px;
+      color:var(--muted);text-align:center;line-height:1.4;max-width:70px;
+    }
+    .track-step.done .ts-label,.track-step.current .ts-label{color:var(--white)}
+    .ts-time{font-family:var(--font-mono);font-size:.62rem;color:var(--muted);text-align:center}
+
+    /* TIMELINE EVENTS */
+    .events{display:flex;flex-direction:column;gap:0}
+    .event{
+      display:flex;gap:1.2rem;align-items:flex-start;
+      padding:.9rem 0;border-bottom:1px solid var(--border);
+    }
+    .event:last-child{border-bottom:none}
+    .event-dot{
+      width:10px;height:10px;border-radius:50%;flex-shrink:0;
+      margin-top:4px;
+    }
+    .event.done .event-dot{background:var(--ok)}
+    .event.current .event-dot{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+    .event.pending .event-dot{background:var(--border)}
+    .event-info{flex:1}
+    .event-title{
+      font-family:var(--font-head);font-size:.95rem;letter-spacing:1px;margin-bottom:.2rem
+    }
+    .event.pending .event-title{color:var(--muted)}
+    .event-detail{font-size:.85rem;color:var(--steel);line-height:1.4}
+    .event-time{
+      font-family:var(--font-mono);font-size:.68rem;color:var(--muted);
+      white-space:nowrap;padding-top:3px;
+    }
+
+    /* SIDE CARDS */
+    .side-card{background:var(--card);border:1px solid var(--border);margin-bottom:1.2rem}
+    .side-head{
+      padding:1rem 1.2rem;border-bottom:1px solid var(--border);
+      font-family:var(--font-head);font-size:.95rem;letter-spacing:2px;
+    }
+    .side-body{padding:1.2rem}
+    .info-row{
+      display:flex;justify-content:space-between;align-items:flex-start;
+      padding:.5rem 0;border-bottom:1px solid var(--border);
+    }
+    .info-row:last-child{border-bottom:none}
+    .info-label{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);letter-spacing:1px}
+    .info-val{font-size:.9rem;color:var(--white);text-align:right;max-width:180px}
+    .pay-badge{
+      background:rgba(68,204,136,.12);border:1px solid var(--ok);
+      color:var(--ok);font-family:var(--font-mono);font-size:.7rem;
+      padding:.2rem .6rem;letter-spacing:1px;
+    }
+    .item-line{
+      display:flex;align-items:center;gap:.8rem;padding:.6rem 0;
+      border-bottom:1px solid var(--border);
+    }
+    .item-line:last-child{border-bottom:none}
+    .item-img{width:40px;height:32px;object-fit:cover;filter:saturate(.7);border:1px solid var(--border)}
+    .item-name{flex:1;font-size:.9rem;line-height:1.2}
+    .item-p{font-family:var(--font-head);font-size:.9rem;color:var(--accent2)}
+
+    .action-btn{
+      width:100%;background:var(--accent);border:none;color:#000;
+      font-family:var(--font-head);font-size:1rem;letter-spacing:2px;
+      padding:.9rem;cursor:pointer;margin-bottom:.6rem;transition:background .2s;
+    }
+    .action-btn:hover{background:var(--accent2)}
+    .action-btn.outline{
+      background:transparent;border:1.5px solid var(--border);color:var(--muted);
+    }
+    .action-btn.outline:hover{border-color:var(--steel);color:var(--white);background:transparent}
+
+    /* STATUS SELECTOR (DEMO) */
+    .demo-controls{
+      background:rgba(255,107,0,.05);border:1px dashed var(--accent);
+      padding:1rem 1.2rem;margin-bottom:1.5rem;
+    }
+    .demo-controls p{
+      font-family:var(--font-mono);font-size:.7rem;color:var(--accent);
+      letter-spacing:2px;margin-bottom:.7rem;
+    }
+    .demo-btns{display:flex;flex-wrap:wrap;gap:.4rem}
+    .demo-btn{
+      background:var(--card);border:1px solid var(--border);
+      color:var(--muted);font-family:var(--font-mono);font-size:.65rem;
+      letter-spacing:1px;padding:.3rem .7rem;cursor:pointer;transition:all .2s;
+    }
+    .demo-btn:hover,.demo-btn.active{border-color:var(--accent);color:var(--accent)}
+
+    @media(max-width:900px){
+      .page-grid{grid-template-columns:1fr}
+      .success-banner,.page-body{padding:1.5rem}
+      nav{padding:0 1.5rem}
+      .track-bar{overflow-x:auto;padding-bottom:.5rem}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">MTK<span>G</span>MIMIERAS</a>
+  <div class="nav-actions">
+    <a href="index.html" class="nav-btn">CONTINUE SHOPPING</a>
+    <a href="auth.html" class="nav-btn primary">MY ACCOUNT</a>
+  </div>
+</nav>
+
+<div class="success-banner">
+  <div class="success-icon">✓</div>
+  <div class="success-text">
+    <h2>ORDER PLACED SUCCESSFULLY!</h2>
+    <p>Order ID: <span class="oid" id="orderIdDisplay">MTKG-000000</span> · Expected delivery: <span id="etaDisplay">4–6 working days</span></p>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <!-- DEMO CONTROLS -->
+  <div class="demo-controls">
+    <p>⚡ DEMO — CLICK TO SIMULATE DELIVERY STAGES</p>
+    <div class="demo-btns">
+      <button class="demo-btn" onclick="setStatus('placed')">ORDER PLACED</button>
+      <button class="demo-btn" onclick="setStatus('confirmed')">CONFIRMED</button>
+      <button class="demo-btn" onclick="setStatus('processing')">PROCESSING</button>
+      <button class="demo-btn" onclick="setStatus('dispatched')">DISPATCHED</button>
+      <button class="demo-btn" onclick="setStatus('in_transit')">IN TRANSIT</button>
+      <button class="demo-btn" onclick="setStatus('out_for_delivery')">OUT FOR DELIVERY</button>
+      <button class="demo-btn" onclick="setStatus('delivered')">DELIVERED</button>
+    </div>
+  </div>
+
+  <div class="page-grid">
+    <!-- LEFT -->
+    <div>
+      <div class="track-card">
+        <div class="card-head">
+          <h2>📦 DELIVERY TRACKING</h2>
+          <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--muted)" id="trackingNum"></span>
+        </div>
+        <div class="card-body">
+          <!-- STEP BAR -->
+          <div class="track-bar" id="trackBar">
+            <div class="track-progress" id="trackProgress" style="width:0%"></div>
+            <!-- steps injected by JS -->
+          </div>
+          <!-- EVENTS TIMELINE -->
+          <div class="events" id="eventsTimeline"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+      <!-- ORDER INFO -->
+      <div class="side-card">
+        <div class="side-head">ORDER INFO</div>
+        <div class="side-body">
+          <div class="info-row"><span class="info-label">ORDER ID</span><span class="info-val" id="si-oid">—</span></div>
+          <div class="info-row"><span class="info-label">PLACED ON</span><span class="info-val" id="si-date">—</span></div>
+          <div class="info-row"><span class="info-label">PAYMENT</span><span class="info-val" id="si-pay">—</span></div>
+          <div class="info-row"><span class="info-label">TOTAL</span><span class="info-val" id="si-total">—</span></div>
+          <div class="info-row"><span class="info-label">STATUS</span><span class="info-val"><span class="pay-badge" id="si-status">—</span></span></div>
+        </div>
+      </div>
+
+      <!-- DELIVERY ADDRESS -->
+      <div class="side-card">
+        <div class="side-head">DELIVERY ADDRESS</div>
+        <div class="side-body" id="si-addr" style="font-size:.9rem;color:var(--steel);line-height:1.6">—</div>
+      </div>
+
+      <!-- ITEMS -->
+      <div class="side-card">
+        <div class="side-head">ITEMS</div>
+        <div class="side-body" id="si-items">—</div>
+      </div>
+
+      <!-- ACTIONS -->
+      <button class="action-btn" onclick="window.print()">🖨 DOWNLOAD INVOICE</button>
+      <button class="action-btn outline" id="cancelBtn" onclick="cancelOrder()">✕ CANCEL ORDER</button>
+      <button class="action-btn outline" onclick="window.location.href='index.html'">↩ SHOP MORE</button>
+    </div>
+  </div>
+</div>
+
+<script src="supabase.config.js"></script>
+<script>
+// ── STAGES CONFIG ────────────────────────────────────────────
+const STAGES = [
+  { key:'placed',           icon:'📋', label:'ORDER\nPLACED',     short:'Placed' },
+  { key:'confirmed',        icon:'✅', label:'ORDER\nCONFIRMED',  short:'Confirmed' },
+  { key:'processing',       icon:'🔧', label:'BEING\nPACKED',     short:'Packing' },
+  { key:'dispatched',       icon:'🚛', label:'DISPATCHED',        short:'Dispatched' },
+  { key:'in_transit',       icon:'🛣️', label:'IN\nTRANSIT',       short:'In Transit' },
+  { key:'out_for_delivery', icon:'🏍️', label:'OUT FOR\nDELIVERY', short:'Out for Delivery' },
+  { key:'delivered',        icon:'🎉', label:'DELIVERED',         short:'Delivered' },
+];
+
+const STATUS_IDX = Object.fromEntries(STAGES.map((s,i)=>[s.key,i]));
+
+// Demo times (relative to now)
+function demoTime(minsAgo) {
+  const d = new Date(Date.now() - minsAgo*60000);
+  return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) + ', ' +
+         d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+}
+
+const EVENT_COPY = {
+  placed:           { title:'Order Placed',          detail:'Your order has been received and is awaiting confirmation.'},
+  confirmed:        { title:'Order Confirmed',        detail:'Payment verified. Warehouse has been notified.'},
+  processing:       { title:'Being Packed',           detail:'Your machines are being quality-checked and packed by our team.'},
+  dispatched:       { title:'Dispatched',             detail:'Your shipment has left our Coimbatore warehouse via BlueDart Express.'},
+  in_transit:       { title:'In Transit',             detail:'Package is on its way. Currently at Chennai sorting hub.'},
+  out_for_delivery: { title:'Out for Delivery',       detail:'Delivery partner is on the way to your address. Be available!'},
+  delivered:        { title:'Delivered',              detail:'Package delivered and signed for. Thank you for choosing MTKGMIMIERAS!'},
+};
+
+let currentStatus = 'placed';
+
+function renderTracker(status) {
+  const idx = STATUS_IDX[status] ?? 0;
+  const pct  = idx === 0 ? 4 : Math.round((idx / (STAGES.length-1)) * 100);
+
+  // STEP BAR
+  const bar = document.getElementById('trackBar');
+  bar.innerHTML = `<div class="track-progress" id="trackProgress" style="width:0%"></div>` +
+    STAGES.map((s,i)=>`
+      <div class="track-step ${i<idx?'done':i===idx?'current':''}">
+        <div class="ts-dot">${i<=idx?s.icon:'⬜'}</div>
+        <div class="ts-label">${s.label.replace('\n','<br/>')}</div>
+        ${i<idx?`<div class="ts-time">${demoTime((idx-i)*35+10)}</div>`:''}
+      </div>`).join('');
+  setTimeout(()=>{ document.getElementById('trackProgress').style.width=pct+'%'; },100);
+
+  // DEMO BUTTON ACTIVE
+  document.querySelectorAll('.demo-btn').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(status.replace(/_/g,' '))));
+
+  // EVENTS TIMELINE
+  const timeline = document.getElementById('eventsTimeline');
+  timeline.innerHTML = STAGES.map((s,i)=>{
+    const state = i<idx?'done':i===idx?'current':'pending';
+    const copy  = EVENT_COPY[s.key];
+    return `<div class="event ${state}">
+      <div class="event-dot"></div>
+      <div class="event-info">
+        <div class="event-title">${copy.title}</div>
+        ${state!=='pending'?`<div class="event-detail">${copy.detail}</div>`:''}
+      </div>
+      ${state!=='pending'?`<div class="event-time">${demoTime((idx-i)*35+10)}</div>`:'<div class="event-time" style="color:var(--border)">PENDING</div>'}
+    </div>`;
+  }).join('');
+
+  // STATUS BADGE
+  const labels={placed:'ORDER PLACED',confirmed:'CONFIRMED',processing:'PACKING',dispatched:'DISPATCHED',in_transit:'IN TRANSIT',out_for_delivery:'OUT FOR DELIVERY',delivered:'DELIVERED'};
+  document.getElementById('si-status').textContent = labels[status]||status.toUpperCase();
+
+  // CANCEL BUTTON — hide if delivered/dispatched
+  document.getElementById('cancelBtn').style.display = ['dispatched','in_transit','out_for_delivery','delivered'].includes(status)?'none':'block';
+}
+
+function setStatus(s) { currentStatus=s; renderTracker(s); }
+
+// ── LOAD ORDER DATA ──────────────────────────────────────────
+function loadOrder() {
+  const order = JSON.parse(localStorage.getItem('mtkg_last_order') || '{}');
+  const tid = order.tracking_id || 'MTKG-'+Date.now();
+  document.getElementById('orderIdDisplay').textContent = tid;
+  document.getElementById('trackingNum').textContent    = 'TRK: '+tid;
+  document.getElementById('si-oid').textContent         = tid;
+  document.getElementById('si-date').textContent        = order.placed_at ? new Date(order.placed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('si-total').textContent       = order.total_amount ? '₹'+Number(order.total_amount).toLocaleString('en-IN') : '₹1,72,999';
+  const payLabels={upi:'UPI Payment',card:'Card Payment',netbanking:'Net Banking',cod:'Cash on Delivery'};
+  document.getElementById('si-pay').innerHTML = `<span class="pay-badge">${payLabels[order.payment_method]||'PAID'}</span>`;
+
+  // ETA
+  const eta = new Date(); eta.setDate(eta.getDate()+5);
+  document.getElementById('etaDisplay').textContent = eta.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+
+  // Address
+  const addr = order.address || null;
+  document.getElementById('si-addr').innerHTML = addr
+    ? `<strong>${addr.full_name}</strong><br/>${addr.line1}${addr.line2?', '+addr.line2:''}<br/>${addr.city}, ${addr.state} – ${addr.pincode}<br/>📞 ${addr.phone}`
+    : `<strong>Priya Mohan</strong><br/>Shop 7, Ganapathy Industrial Area<br/>Coimbatore, Tamil Nadu – 641006<br/>📞 +91 98765 43210`;
+
+  // Items
+  const items = order.items || [{name:'MIG-250 PRO SERIES',qty:1,price:54999,img:'https://images.unsplash.com/photo-1565800576289-e0344b62e50a?w=80&q=60'}];
+  document.getElementById('si-items').innerHTML = items.map(i=>`
+    <div class="item-line">
+      <img class="item-img" src="${i.img}" alt="${i.name}" onerror="this.src='https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=80&q=60'"/>
+      <div class="item-name">${i.name} <span style="color:var(--muted);font-size:.8rem">×${i.qty}</span></div>
+      <div class="item-p">₹${(i.price*i.qty).toLocaleString('en-IN')}</div>
+    </div>`).join('');
+
+  // Status from order
+  const s = order.status||'placed';
+  currentStatus = s;
+  renderTracker(s);
+}
+
+function cancelOrder() {
+  if (!confirm('Are you sure you want to cancel this order?')) return;
+  const order = JSON.parse(localStorage.getItem('mtkg_last_order')||'{}');
+  order.status = 'cancelled';
+  localStorage.setItem('mtkg_last_order', JSON.stringify(order));
+  alert('Order cancellation request submitted.');
+  window.location.reload();
+}
+
+loadOrder();
+</script>
+</body>
+</html>

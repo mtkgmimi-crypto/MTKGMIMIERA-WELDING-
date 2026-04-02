@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkout – MTKGMIMIERAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Barlow+Condensed:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#0a0a0a;--surface:#111;--card:#181818;
+      --border:#2a2a2a;--accent:#ff6b00;--accent2:#ffaa00;
+      --steel:#8fa3b1;--white:#f0ece4;--muted:#666;
+      --err:#ff4444;--ok:#44cc88;
+      --font-head:'Black Han Sans',sans-serif;
+      --font-body:'Barlow Condensed',sans-serif;
+      --font-mono:'Share Tech Mono',monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--white);font-family:var(--font-body);min-height:100vh}
+
+    /* NAV */
+    nav{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 3rem;height:68px;
+      background:rgba(10,10,10,.95);border-bottom:1px solid var(--border);
+      position:sticky;top:0;z-index:100;
+    }
+    .nav-logo{font-family:var(--font-head);font-size:1.5rem;letter-spacing:3px;color:var(--white);text-decoration:none}
+    .nav-logo span{color:var(--accent)}
+    .back-link{
+      font-family:var(--font-mono);font-size:.8rem;color:var(--muted);
+      text-decoration:none;letter-spacing:2px;transition:color .2s;
+    }
+    .back-link:hover{color:var(--accent)}
+
+    /* PROGRESS STEPS */
+    .progress{
+      display:flex;align-items:center;justify-content:center;
+      padding:2rem 3rem;gap:0;
+      border-bottom:1px solid var(--border);
+    }
+    .step{display:flex;align-items:center;gap:.8rem}
+    .step-num{
+      width:32px;height:32px;border-radius:50%;
+      border:2px solid var(--border);
+      font-family:var(--font-mono);font-size:.75rem;
+      display:flex;align-items:center;justify-content:center;
+      color:var(--muted);transition:all .3s;
+    }
+    .step.active .step-num{border-color:var(--accent);background:var(--accent);color:#000}
+    .step.done .step-num{border-color:var(--ok);background:var(--ok);color:#000}
+    .step-label{font-family:var(--font-mono);font-size:.72rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+    .step.active .step-label,.step.done .step-label{color:var(--white)}
+    .step-line{flex:1;height:1px;background:var(--border);margin:0 1rem;min-width:40px}
+    .step-line.done{background:var(--ok)}
+
+    /* LAYOUT */
+    .checkout-wrap{
+      display:grid;grid-template-columns:1fr 380px;
+      gap:2rem;padding:2.5rem 3rem;max-width:1200px;margin:0 auto;
+    }
+    .section-card{
+      background:var(--card);border:1px solid var(--border);
+      margin-bottom:1.5rem;overflow:hidden;
+    }
+    .section-head{
+      padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .section-head h2{
+      font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px
+    }
+    .section-body{padding:1.5rem}
+    .section-label{
+      font-family:var(--font-mono);font-size:.7rem;color:var(--accent);
+      letter-spacing:3px;text-transform:uppercase;margin-bottom:1rem;
+    }
+
+    /* ADDRESS CARDS */
+    .addr-list{display:flex;flex-direction:column;gap:1rem;margin-bottom:1.2rem}
+    .addr-card{
+      border:1.5px solid var(--border);padding:1.2rem;cursor:pointer;
+      position:relative;transition:border-color .2s;display:flex;gap:1rem;align-items:flex-start;
+    }
+    .addr-card.selected{border-color:var(--accent)}
+    .addr-radio{
+      width:18px;height:18px;border:2px solid var(--border);border-radius:50%;
+      flex-shrink:0;margin-top:.2rem;position:relative;transition:border-color .2s;
+    }
+    .addr-card.selected .addr-radio{border-color:var(--accent)}
+    .addr-card.selected .addr-radio::after{
+      content:'';position:absolute;inset:3px;border-radius:50%;background:var(--accent)
+    }
+    .addr-info h4{font-family:var(--font-head);font-size:1rem;margin-bottom:.2rem}
+    .addr-info p{font-size:.9rem;color:var(--steel);line-height:1.5}
+    .addr-badge{
+      font-family:var(--font-mono);font-size:.65rem;background:var(--accent);
+      color:#000;padding:.1rem .5rem;letter-spacing:1px;margin-left:.5rem;
+    }
+    .addr-actions{margin-left:auto;display:flex;gap:.6rem;flex-shrink:0}
+    .addr-del{background:none;border:1px solid var(--border);color:var(--muted);padding:.3rem .7rem;
+      font-family:var(--font-mono);font-size:.65rem;cursor:pointer;transition:all .2s;letter-spacing:1px}
+    .addr-del:hover{border-color:var(--err);color:var(--err)}
+
+    /* ADD ADDRESS FORM */
+    .add-addr-btn{
+      background:transparent;border:1.5px dashed var(--border);
+      color:var(--steel);width:100%;padding:1rem;
+      font-family:var(--font-mono);font-size:.78rem;letter-spacing:2px;
+      cursor:pointer;transition:all .2s;text-transform:uppercase;
+    }
+    .add-addr-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .addr-form{display:none;margin-top:1.2rem}
+    .addr-form.open{display:block}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+    .form-group{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem}
+    label{font-family:var(--font-mono);font-size:.7rem;color:var(--accent);letter-spacing:2px}
+    input,select{
+      background:var(--surface);border:1.5px solid var(--border);
+      color:var(--white);font-family:var(--font-body);font-size:1rem;
+      padding:.65rem .9rem;outline:none;transition:border-color .2s;width:100%;
+    }
+    input:focus,select:focus{border-color:var(--accent)}
+    select option{background:var(--card)}
+    .form-check{display:flex;align-items:center;gap:.6rem;cursor:pointer;margin-bottom:1rem}
+    .form-check input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+    .form-check span{font-size:.9rem;color:var(--steel)}
+    .save-addr-btn{
+      background:var(--accent);border:none;color:#000;
+      font-family:var(--font-head);font-size:1rem;letter-spacing:2px;
+      padding:.75rem 2rem;cursor:pointer;transition:background .2s;
+    }
+    .save-addr-btn:hover{background:var(--accent2)}
+    .cancel-btn{
+      background:transparent;border:1px solid var(--border);color:var(--muted);
+      font-family:var(--font-mono);font-size:.75rem;letter-spacing:2px;
+      padding:.75rem 1.5rem;cursor:pointer;margin-left:.8rem;transition:all .2s;
+    }
+    .cancel-btn:hover{border-color:var(--steel);color:var(--white)}
+
+    /* PAYMENT */
+    .pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .pay-card{
+      border:1.5px solid var(--border);padding:1.2rem;cursor:pointer;
+      display:flex;flex-direction:column;gap:.5rem;
+      transition:border-color .2s,background .2s;position:relative;
+    }
+    .pay-card:hover{border-color:var(--steel)}
+    .pay-card.selected{border-color:var(--accent);background:rgba(255,107,0,.05)}
+    .pay-icon{font-size:1.8rem}
+    .pay-name{font-family:var(--font-head);font-size:1rem;letter-spacing:1px}
+    .pay-desc{font-family:var(--font-mono);font-size:.68rem;color:var(--muted);letter-spacing:1px}
+    .pay-check{
+      position:absolute;top:.7rem;right:.7rem;
+      width:18px;height:18px;border-radius:50%;
+      border:2px solid var(--border);transition:all .3s;
+    }
+    .pay-card.selected .pay-check{background:var(--accent);border-color:var(--accent)}
+    .pay-card.selected .pay-check::after{
+      content:'✓';position:absolute;inset:0;
+      display:flex;align-items:center;justify-content:center;
+      font-size:.7rem;color:#000;font-weight:bold;
+    }
+
+    /* UPI DETAIL */
+    .upi-detail{margin-top:1rem;display:none}
+    .upi-detail.show{display:block}
+    .upi-apps{display:flex;gap:.8rem;margin-bottom:1rem;flex-wrap:wrap}
+    .upi-app{
+      border:1.5px solid var(--border);padding:.5rem 1rem;cursor:pointer;
+      font-family:var(--font-mono);font-size:.72rem;letter-spacing:1px;
+      transition:border-color .2s;display:flex;align-items:center;gap:.4rem;
+    }
+    .upi-app.selected,.upi-app:hover{border-color:var(--accent);color:var(--accent)}
+
+    /* CARD DETAIL */
+    .card-detail{margin-top:1rem;display:none}
+    .card-detail.show{display:block}
+    .card-preview{
+      background:linear-gradient(135deg,#1a1a2e,#16213e);
+      border:1px solid var(--border);padding:1.5rem;margin-bottom:1rem;
+      border-radius:4px;position:relative;overflow:hidden;
+    }
+    .card-preview::before{
+      content:'';position:absolute;
+      width:200px;height:200px;border-radius:50%;
+      background:rgba(255,107,0,.1);
+      right:-50px;top:-80px;
+    }
+    .card-num-display{
+      font-family:var(--font-mono);font-size:1.1rem;letter-spacing:3px;
+      margin:1rem 0 .5rem;
+    }
+    .card-row{display:flex;justify-content:space-between}
+    .card-row span{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);letter-spacing:1px}
+
+    /* ORDER SUMMARY */
+    .summary-card{
+      background:var(--card);border:1px solid var(--border);
+      position:sticky;top:86px;
+    }
+    .summary-head{
+      padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);
+      font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px;
+    }
+    .summary-body{padding:1.5rem}
+    .order-item{
+      display:flex;gap:1rem;align-items:center;
+      padding:.8rem 0;border-bottom:1px solid var(--border);
+    }
+    .order-item:last-child{border-bottom:none}
+    .order-item-img{
+      width:56px;height:44px;object-fit:cover;border:1px solid var(--border);
+      flex-shrink:0;filter:saturate(.7);
+    }
+    .order-item-info{flex:1}
+    .order-item-name{font-family:var(--font-head);font-size:.9rem;line-height:1.1;margin-bottom:.2rem}
+    .order-item-qty{font-family:var(--font-mono);font-size:.68rem;color:var(--muted);letter-spacing:1px}
+    .order-item-price{font-family:var(--font-head);font-size:1rem;color:var(--accent2);white-space:nowrap}
+    .summary-line{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:.6rem 0;font-size:.95rem;color:var(--steel);
+    }
+    .summary-line.total{
+      border-top:1px solid var(--border);padding-top:1rem;margin-top:.4rem;
+      font-family:var(--font-head);font-size:1.3rem;color:var(--white);
+    }
+    .summary-line.total .val{color:var(--accent2)}
+    .summary-line.saving{color:var(--ok);font-family:var(--font-mono);font-size:.78rem}
+    .place-btn{
+      width:100%;background:var(--accent);border:none;color:#000;
+      font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px;
+      padding:1.1rem;cursor:pointer;margin-top:1.2rem;
+      transition:background .2s,transform .15s;
+    }
+    .place-btn:hover{background:var(--accent2);transform:translateY(-2px)}
+    .place-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .secure-note{
+      text-align:center;margin-top:.8rem;
+      font-family:var(--font-mono);font-size:.68rem;color:var(--muted);letter-spacing:1px;
+    }
+
+    /* LOADING OVERLAY */
+    .overlay{
+      display:none;position:fixed;inset:0;
+      background:rgba(0,0,0,.75);
+      align-items:center;justify-content:center;
+      z-index:9999;flex-direction:column;gap:1rem;
+    }
+    .overlay.show{display:flex}
+    .spinner{
+      width:48px;height:48px;border:3px solid var(--border);
+      border-top-color:var(--accent);border-radius:50%;
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .overlay p{font-family:var(--font-mono);font-size:.85rem;color:var(--steel);letter-spacing:2px}
+
+    @media(max-width:900px){
+      .checkout-wrap{grid-template-columns:1fr;padding:1.5rem}
+      .pay-methods{grid-template-columns:1fr}
+      .summary-card{position:static}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">MTK<span>G</span>MIMIERAS</a>
+  <a href="index.html" class="back-link">← CONTINUE SHOPPING</a>
+</nav>
+
+<!-- PROGRESS BAR -->
+<div class="progress">
+  <div class="step done" id="s1"><div class="step-num">✓</div><span class="step-label">Cart</span></div>
+  <div class="step-line done"></div>
+  <div class="step active" id="s2"><div class="step-num">2</div><span class="step-label">Address</span></div>
+  <div class="step-line" id="sl3"></div>
+  <div class="step" id="s3"><div class="step-num">3</div><span class="step-label">Payment</span></div>
+  <div class="step-line" id="sl4"></div>
+  <div class="step" id="s4"><div class="step-num">4</div><span class="step-label">Confirm</span></div>
+</div>
+
+<div class="checkout-wrap">
+  <!-- LEFT COLUMN -->
+  <div>
+
+    <!-- ── DELIVERY ADDRESS ── -->
+    <div class="section-card">
+      <div class="section-head">
+        <h2>📍 DELIVERY ADDRESS</h2>
+        <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--muted);letter-spacing:1px" id="addrCount"></span>
+      </div>
+      <div class="section-body">
+        <div class="addr-list" id="addrList">
+          <!-- Populated by JS -->
+          <div style="font-family:var(--font-mono);font-size:.8rem;color:var(--muted);text-align:center;padding:2rem" id="addrLoading">Loading addresses…</div>
+        </div>
+        <button class="add-addr-btn" onclick="toggleAddrForm()">+ ADD NEW ADDRESS</button>
+
+        <!-- ADD ADDRESS FORM -->
+        <div class="addr-form" id="addrForm">
+          <div class="section-label" style="margin-top:1rem">NEW DELIVERY ADDRESS</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="af-name" placeholder="Rajesh Kumar"/>
+            </div>
+            <div class="form-group">
+              <label>Phone *</label>
+              <input type="tel" id="af-phone" placeholder="+91 98765 43210"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Address Line 1 *</label>
+            <input type="text" id="af-line1" placeholder="Shop No. 4, Industrial Area"/>
+          </div>
+          <div class="form-group">
+            <label>Address Line 2</label>
+            <input type="text" id="af-line2" placeholder="Near SIPCOT, Landmark"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>City *</label>
+              <input type="text" id="af-city" placeholder="Coimbatore"/>
+            </div>
+            <div class="form-group">
+              <label>Pincode *</label>
+              <input type="text" id="af-pin" placeholder="641001" maxlength="6"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>State *</label>
+              <select id="af-state">
+                <option value="">Select State</option>
+                <option>Tamil Nadu</option><option>Karnataka</option><option>Kerala</option>
+                <option>Andhra Pradesh</option><option>Telangana</option><option>Maharashtra</option>
+                <option>Gujarat</option><option>Rajasthan</option><option>Delhi</option>
+                <option>West Bengal</option><option>Uttar Pradesh</option><option>Punjab</option>
+                <option>Haryana</option><option>Madhya Pradesh</option><option>Odisha</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Label</label>
+              <select id="af-label">
+                <option>Home</option><option>Work</option><option>Site</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <label class="form-check">
+            <input type="checkbox" id="af-default" checked/>
+            <span>Set as default delivery address</span>
+          </label>
+          <div>
+            <button class="save-addr-btn" onclick="saveAddress()">SAVE ADDRESS</button>
+            <button class="cancel-btn" onclick="toggleAddrForm()">CANCEL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAYMENT METHOD ── -->
+    <div class="section-card">
+      <div class="section-head"><h2>💳 PAYMENT METHOD</h2></div>
+      <div class="section-body">
+        <div class="pay-methods">
+          <div class="pay-card selected" onclick="selectPay(this,'upi')">
+            <div class="pay-check"></div>
+            <div class="pay-icon">📲</div>
+            <div class="pay-name">UPI</div>
+            <div class="pay-desc">GPay · PhonePe · Paytm</div>
+          </div>
+          <div class="pay-card" onclick="selectPay(this,'card')">
+            <div class="pay-check"></div>
+            <div class="pay-icon">💳</div>
+            <div class="pay-name">CARD</div>
+            <div class="pay-desc">Debit / Credit / Prepaid</div>
+          </div>
+          <div class="pay-card" onclick="selectPay(this,'netbanking')">
+            <div class="pay-check"></div>
+            <div class="pay-icon">🏦</div>
+            <div class="pay-name">NET BANKING</div>
+            <div class="pay-desc">All major Indian banks</div>
+          </div>
+          <div class="pay-card" onclick="selectPay(this,'cod')">
+            <div class="pay-check"></div>
+            <div class="pay-icon">💵</div>
+            <div class="pay-name">CASH ON DELIVERY</div>
+            <div class="pay-desc">Orders up to ₹50,000</div>
+          </div>
+        </div>
+
+        <!-- UPI DETAIL -->
+        <div class="upi-detail show" id="upiDetail">
+          <div class="section-label" style="margin-top:1.2rem">SELECT UPI APP</div>
+          <div class="upi-apps">
+            <div class="upi-app selected" onclick="selectUpiApp(this)">📱 GPay</div>
+            <div class="upi-app" onclick="selectUpiApp(this)">📱 PhonePe</div>
+            <div class="upi-app" onclick="selectUpiApp(this)">📱 Paytm</div>
+            <div class="upi-app" onclick="selectUpiApp(this)">📱 BHIM</div>
+          </div>
+          <div class="form-group">
+            <label>UPI ID (optional)</label>
+            <input type="text" id="upiId" placeholder="yourname@upi"/>
+          </div>
+        </div>
+
+        <!-- CARD DETAIL -->
+        <div class="card-detail" id="cardDetail">
+          <div class="card-preview">
+            <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--muted);letter-spacing:2px">CARD NUMBER</div>
+            <div class="card-num-display" id="cardNumDisplay">•••• •••• •••• ••••</div>
+            <div class="card-row">
+              <span id="cardNameDisplay">CARDHOLDER NAME</span>
+              <span id="cardExpDisplay">MM/YY</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Card Number</label>
+              <input type="text" id="cardNum" placeholder="4242 4242 4242 4242" maxlength="19" oninput="formatCard(this)"/>
+            </div>
+            <div class="form-group">
+              <label>Expiry</label>
+              <input type="text" id="cardExp" placeholder="MM/YY" maxlength="5" oninput="formatExp(this)"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Name on Card</label>
+              <input type="text" id="cardName" placeholder="RAJESH KUMAR" oninput="document.getElementById('cardNameDisplay').textContent=this.value||'CARDHOLDER NAME'"/>
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="password" id="cardCvv" placeholder="•••" maxlength="4"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- NET BANKING -->
+        <div id="netbankDetail" style="display:none;margin-top:1.2rem">
+          <div class="section-label">SELECT BANK</div>
+          <select style="width:100%">
+            <option>State Bank of India</option><option>HDFC Bank</option>
+            <option>ICICI Bank</option><option>Axis Bank</option>
+            <option>Kotak Mahindra Bank</option><option>Punjab National Bank</option>
+            <option>Bank of Baroda</option><option>Canara Bank</option>
+          </select>
+        </div>
+
+        <!-- COD NOTE -->
+        <div id="codNote" style="display:none;margin-top:1.2rem;background:rgba(255,107,0,.07);border:1px solid var(--border);padding:1rem">
+          <p style="font-family:var(--font-mono);font-size:.78rem;color:var(--steel);letter-spacing:1px;line-height:1.6">
+            🏷 Cash on Delivery available for orders up to ₹50,000.<br/>
+            Exact change appreciated. COD charge: ₹150 added at delivery.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN: ORDER SUMMARY -->
+  <div>
+    <div class="summary-card">
+      <div class="summary-head">ORDER SUMMARY</div>
+      <div class="summary-body">
+        <div id="orderItems"><!-- populated by JS --></div>
+        <div style="margin-top:1rem">
+          <div class="summary-line"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+          <div class="summary-line saving">YOU SAVE <span id="savingAmt">₹0</span></div>
+          <div class="summary-line"><span>Shipping</span><span id="shipping">FREE</span></div>
+          <div class="summary-line"><span>GST (18%)</span><span id="gstAmt">₹0</span></div>
+          <div class="summary-line total"><span>TOTAL</span><span class="val" id="totalAmt">₹0</span></div>
+        </div>
+        <button class="place-btn" onclick="placeOrder()" id="placeBtn">PLACE ORDER →</button>
+        <div class="secure-note">🔒 256-bit SSL encrypted · Safe checkout</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="spinner"></div>
+  <p id="overlayMsg">PROCESSING ORDER…</p>
+</div>
+
+<script src="supabase.config.js"></script>
+<script>
+// ── DEMO CART (replace with real cart from localStorage / state) ──
+const CART = JSON.parse(localStorage.getItem('mtkg_cart') || 'null') || [
+  { name:'MIG-250 PRO SERIES', qty:1, price:54999, oldPrice:68500, img:'https://images.unsplash.com/photo-1565800576289-e0344b62e50a?w=120&q=60' },
+  { name:'POWERMAX 60A CUT',   qty:1, price:98000, oldPrice:120000,img:'https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=120&q=60' },
+];
+
+// ── RENDER CART ──────────────────────────────────────────────
+function renderCart() {
+  let sub=0, saved=0;
+  const html = CART.map(i => {
+    sub += i.price * i.qty;
+    saved += ((i.oldPrice||i.price) - i.price) * i.qty;
+    return `<div class="order-item">
+      <img class="order-item-img" src="${i.img}" alt="${i.name}" onerror="this.src='https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=120&q=60'"/>
+      <div class="order-item-info">
+        <div class="order-item-name">${i.name}</div>
+        <div class="order-item-qty">QTY: ${i.qty}</div>
+      </div>
+      <div class="order-item-price">₹${(i.price*i.qty).toLocaleString('en-IN')}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('orderItems').innerHTML = html;
+  const gst = Math.round(sub * 0.18);
+  const shipping = sub >= 25000 ? 0 : 500;
+  const total = sub + gst + shipping;
+  document.getElementById('subtotal').textContent  = '₹'+sub.toLocaleString('en-IN');
+  document.getElementById('savingAmt').textContent  = '₹'+saved.toLocaleString('en-IN');
+  document.getElementById('shipping').textContent   = shipping===0 ? 'FREE' : '₹'+shipping;
+  document.getElementById('gstAmt').textContent    = '₹'+gst.toLocaleString('en-IN');
+  document.getElementById('totalAmt').textContent  = '₹'+total.toLocaleString('en-IN');
+  return { sub, gst, shipping, total, saved };
+}
+const cartTotals = renderCart();
+
+// ── PAYMENT ──────────────────────────────────────────────────
+let selectedPay = 'upi';
+function selectPay(el, type) {
+  document.querySelectorAll('.pay-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPay = type;
+  document.getElementById('upiDetail').classList.toggle('show', type==='upi');
+  document.getElementById('cardDetail').classList.toggle('show', type==='card');
+  document.getElementById('netbankDetail').style.display = type==='netbanking'?'block':'none';
+  document.getElementById('codNote').style.display = type==='cod'?'block':'none';
+}
+function selectUpiApp(el) {
+  document.querySelectorAll('.upi-app').forEach(a=>a.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function formatCard(inp) {
+  let v = inp.value.replace(/\D/g,'').substring(0,16);
+  inp.value = v.replace(/(.{4})/g,'$1 ').trim();
+  document.getElementById('cardNumDisplay').textContent = (v+'•'.repeat(16-v.length)).replace(/(.{4})/g,'$1 ').trim();
+}
+function formatExp(inp) {
+  let v = inp.value.replace(/\D/g,'');
+  if(v.length>2) v=v.substring(0,2)+'/'+v.substring(2,4);
+  inp.value=v;
+  document.getElementById('cardExpDisplay').textContent = v||'MM/YY';
+}
+
+// ── ADDRESSES ────────────────────────────────────────────────
+let addresses = [];
+let selectedAddr = null;
+let addingAddr = false;
+
+async function loadAddresses() {
+  const user = await Auth.getUser().catch(()=>null);
+  if (!user) {
+    document.getElementById('addrLoading').textContent = 'Sign in to load saved addresses.';
+    return;
+  }
+  const {data,error} = await Addresses.list(user.id);
+  document.getElementById('addrLoading').style.display='none';
+  if (error || !data?.length) { renderAddresses([]); return; }
+  addresses = data;
+  renderAddresses(data);
+}
+
+function renderAddresses(list) {
+  const container = document.getElementById('addrList');
+  document.getElementById('addrCount').textContent = list.length+' saved';
+  if (!list.length) {
+    container.innerHTML='<div style="font-family:var(--font-mono);font-size:.78rem;color:var(--muted);padding:.5rem 0">No saved addresses. Add one below.</div>';
+    return;
+  }
+  container.innerHTML = list.map(a=>`
+    <div class="addr-card ${a.is_default||(!selectedAddr&&list[0].id===a.id)?'selected':''}" onclick="selectAddress('${a.id}')">
+      <div class="addr-radio"></div>
+      <div class="addr-info">
+        <h4>${a.full_name} ${a.is_default?'<span class="addr-badge">DEFAULT</span>':''}<span class="addr-badge" style="background:var(--card);color:var(--muted);border:1px solid var(--border)">${a.label||'Home'}</span></h4>
+        <p>${a.line1}${a.line2?', '+a.line2:''}<br/>${a.city}, ${a.state} – ${a.pincode}<br/>📞 ${a.phone}</p>
+      </div>
+      <div class="addr-actions">
+        <button class="addr-del" onclick="event.stopPropagation();deleteAddress('${a.id}')">✕ REMOVE</button>
+      </div>
+    </div>`).join('');
+  // auto-select default
+  selectedAddr = list.find(a=>a.is_default)?.id || list[0].id;
+}
+
+function selectAddress(id) {
+  selectedAddr = id;
+  document.querySelectorAll('.addr-card').forEach(c=>{
+    c.classList.toggle('selected', c.getAttribute('onclick')?.includes(id));
+  });
+  advanceStep();
+}
+
+function advanceStep() {
+  if (selectedAddr) {
+    document.getElementById('s2').classList.add('done');
+    document.getElementById('sl3').classList.add('done');
+    document.getElementById('s3').classList.add('active');
+  }
+}
+
+function toggleAddrForm() {
+  addingAddr = !addingAddr;
+  document.getElementById('addrForm').classList.toggle('open', addingAddr);
+}
+
+async function saveAddress() {
+  const user = await Auth.getUser().catch(()=>null);
+  const payload = {
+    full_name: document.getElementById('af-name').value.trim(),
+    phone:     document.getElementById('af-phone').value.trim(),
+    line1:     document.getElementById('af-line1').value.trim(),
+    line2:     document.getElementById('af-line2').value.trim(),
+    city:      document.getElementById('af-city').value.trim(),
+    state:     document.getElementById('af-state').value,
+    pincode:   document.getElementById('af-pin').value.trim(),
+    label:     document.getElementById('af-label').value,
+    is_default:document.getElementById('af-default').checked,
+  };
+  if (!payload.full_name||!payload.phone||!payload.line1||!payload.city||!payload.state||!payload.pincode) {
+    alert('Please fill all required fields.'); return;
+  }
+  if (user) {
+    const {data,error} = await Addresses.create(user.id, payload);
+    if (!error && data) { addresses.push(data); renderAddresses(addresses); }
+  } else {
+    // Guest mode: store locally
+    payload.id = 'guest-'+Date.now();
+    addresses.push(payload);
+    renderAddresses(addresses);
+  }
+  toggleAddrForm();
+}
+
+async function deleteAddress(id) {
+  if (!confirm('Remove this address?')) return;
+  const user = await Auth.getUser().catch(()=>null);
+  if (user) await Addresses.remove(id);
+  addresses = addresses.filter(a=>a.id!==id);
+  renderAddresses(addresses);
+}
+
+// ── PLACE ORDER ──────────────────────────────────────────────
+async function placeOrder() {
+  if (!selectedAddr) { alert('Please select a delivery address.'); return; }
+  const btn = document.getElementById('placeBtn');
+  const overlay = document.getElementById('overlay');
+  btn.disabled = true;
+  overlay.classList.add('show');
+  document.getElementById('overlayMsg').textContent = 'PROCESSING ORDER…';
+
+  await new Promise(r=>setTimeout(r,1500)); // simulate payment
+
+  const user = await Auth.getUser().catch(()=>null);
+  const orderId = 'MTKG-'+Date.now();
+  const orderPayload = {
+    user_id: user?.id || null,
+    address_id: selectedAddr.startsWith?.('guest') ? null : selectedAddr,
+    items: CART,
+    total_amount: cartTotals.total,
+    payment_method: selectedPay,
+    payment_status: selectedPay==='cod' ? 'pending' : 'paid',
+    status: 'placed',
+    tracking_id: orderId,
+  };
+
+  if (user) {
+    const {data,error} = await Orders.create(orderPayload);
+    if (!error) localStorage.setItem('mtkg_last_order', JSON.stringify(data));
+  } else {
+    localStorage.setItem('mtkg_last_order', JSON.stringify({...orderPayload, id: orderId}));
+  }
+  localStorage.removeItem('mtkg_cart');
+
+  document.getElementById('overlayMsg').textContent = '✔ ORDER PLACED!';
+  await new Promise(r=>setTimeout(r,800));
+  overlay.classList.remove('show');
+  window.location.href = 'order-status.html';
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+loadAddresses();
+</script>
+</body>
+</html>

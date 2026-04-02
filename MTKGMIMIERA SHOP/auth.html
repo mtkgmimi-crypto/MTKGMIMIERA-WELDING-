@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In / Sign Up – MTKGMIMIERAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Barlow+Condensed:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#0a0a0a; --surface:#111; --card:#181818;
+      --border:#2a2a2a; --accent:#ff6b00; --accent2:#ffaa00;
+      --steel:#8fa3b1; --white:#f0ece4; --muted:#666;
+      --err:#ff4444; --ok:#44cc88;
+      --font-head:'Black Han Sans',sans-serif;
+      --font-body:'Barlow Condensed',sans-serif;
+      --font-mono:'Share Tech Mono',monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--white);font-family:var(--font-body);min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+
+    /* LEFT PANEL */
+    .brand-panel{
+      background:var(--surface);
+      border-right:1px solid var(--border);
+      display:flex;flex-direction:column;justify-content:space-between;
+      padding:3rem;
+      position:relative;overflow:hidden;
+    }
+    .brand-panel::before{
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse at 30% 60%,rgba(255,107,0,.18) 0%,transparent 65%);
+      pointer-events:none;
+    }
+    .bp-logo{
+      font-family:var(--font-head);font-size:1.8rem;letter-spacing:3px;
+      color:var(--white);text-decoration:none;z-index:1;
+    }
+    .bp-logo span{color:var(--accent)}
+    .bp-center{z-index:1}
+    .bp-tagline{
+      font-family:var(--font-head);
+      font-size:clamp(2.5rem,5vw,4rem);
+      line-height:.95;letter-spacing:-1px;
+      margin-bottom:1.2rem;
+    }
+    .bp-tagline .orange{color:var(--accent)}
+    .bp-sub{font-size:1.1rem;color:var(--steel);line-height:1.6;max-width:340px}
+    .bp-stats{
+      display:flex;gap:2rem;z-index:1;
+    }
+    .bp-stat span{
+      font-family:var(--font-head);font-size:1.8rem;color:var(--accent);display:block
+    }
+    .bp-stat p{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);letter-spacing:2px}
+
+    /* RIGHT PANEL */
+    .auth-panel{
+      display:flex;align-items:center;justify-content:center;
+      padding:3rem 2rem;
+    }
+    .auth-box{width:100%;max-width:440px}
+    .auth-tabs{
+      display:flex;gap:0;margin-bottom:2.5rem;
+      border-bottom:1px solid var(--border);
+    }
+    .tab-btn{
+      flex:1;background:transparent;border:none;
+      font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px;
+      color:var(--muted);padding:1rem;cursor:pointer;
+      border-bottom:3px solid transparent;margin-bottom:-1px;
+      transition:color .2s,border-color .2s;
+    }
+    .tab-btn.active{color:var(--white);border-color:var(--accent)}
+
+    .auth-form{display:none;flex-direction:column;gap:1.2rem}
+    .auth-form.visible{display:flex}
+
+    .form-group{display:flex;flex-direction:column;gap:.4rem}
+    label{
+      font-family:var(--font-mono);font-size:.72rem;
+      color:var(--accent);letter-spacing:3px;text-transform:uppercase
+    }
+    input[type=text],input[type=email],input[type=password],input[type=tel]{
+      background:var(--card);border:1.5px solid var(--border);
+      color:var(--white);font-family:var(--font-body);font-size:1rem;
+      padding:.75rem 1rem;outline:none;transition:border-color .2s;width:100%
+    }
+    input:focus{border-color:var(--accent)}
+    input.err{border-color:var(--err)}
+    .field-err{font-family:var(--font-mono);font-size:.7rem;color:var(--err);margin-top:.2rem;display:none}
+    .field-err.show{display:block}
+
+    .submit-btn{
+      background:var(--accent);border:none;color:#000;
+      font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px;
+      padding:1rem;cursor:pointer;transition:background .2s,transform .15s;
+      text-transform:uppercase;margin-top:.5rem;
+    }
+    .submit-btn:hover{background:var(--accent2);transform:translateY(-2px)}
+    .submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+    .divider{
+      display:flex;align-items:center;gap:1rem;margin:.5rem 0;
+    }
+    .divider::before,.divider::after{
+      content:'';flex:1;height:1px;background:var(--border)
+    }
+    .divider span{
+      font-family:var(--font-mono);font-size:.7rem;color:var(--muted);white-space:nowrap
+    }
+
+    .google-btn{
+      background:var(--card);border:1.5px solid var(--border);
+      color:var(--white);font-family:var(--font-body);font-weight:700;
+      font-size:.9rem;letter-spacing:2px;padding:.85rem;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;gap:.8rem;
+      transition:border-color .2s;
+    }
+    .google-btn:hover{border-color:var(--steel)}
+
+    .toast{
+      margin-top:1rem;padding:.85rem 1.2rem;
+      font-family:var(--font-mono);font-size:.8rem;letter-spacing:1px;
+      display:none;
+    }
+    .toast.ok{display:block;background:rgba(68,204,136,.12);border:1px solid var(--ok);color:var(--ok)}
+    .toast.fail{display:block;background:rgba(255,68,68,.1);border:1px solid var(--err);color:var(--err)}
+
+    .pwd-wrap{position:relative}
+    .pwd-toggle{
+      position:absolute;right:1rem;top:50%;transform:translateY(-50%);
+      background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem
+    }
+
+    .forgot{
+      font-family:var(--font-mono);font-size:.72rem;color:var(--muted);
+      cursor:pointer;text-decoration:underline;text-align:right;
+      transition:color .2s;
+    }
+    .forgot:hover{color:var(--accent)}
+
+    .strength-bar{height:3px;background:var(--border);margin-top:.4rem;border-radius:2px;overflow:hidden}
+    .strength-fill{height:100%;width:0%;transition:width .3s,background .3s}
+
+    @media(max-width:768px){
+      body{grid-template-columns:1fr}
+      .brand-panel{display:none}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LEFT: BRAND PANEL -->
+<div class="brand-panel">
+  <a href="index.html" class="bp-logo">MTK<span>G</span>MIMIERAS</a>
+  <div class="bp-center">
+    <h1 class="bp-tagline">WELD<br/><span class="orange">LIKE A</span><br/>TITAN.</h1>
+    <p class="bp-sub">India's premier destination for professional-grade welding machines and industrial cutting equipment.</p>
+  </div>
+  <div class="bp-stats">
+    <div class="bp-stat"><span>85K+</span><p>ORDERS SHIPPED</p></div>
+    <div class="bp-stat"><span>5YR</span><p>WARRANTY</p></div>
+    <div class="bp-stat"><span>24/7</span><p>EXPERT SUPPORT</p></div>
+  </div>
+</div>
+
+<!-- RIGHT: AUTH PANEL -->
+<div class="auth-panel">
+  <div class="auth-box">
+
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">SIGN IN</button>
+      <button class="tab-btn" onclick="switchTab('register')">CREATE ACCOUNT</button>
+    </div>
+
+    <!-- ── LOGIN FORM ── -->
+    <form class="auth-form visible" id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="l-email" placeholder="your@email.com" required/>
+        <span class="field-err" id="l-email-err">Enter a valid email.</span>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pwd-wrap">
+          <input type="password" id="l-pwd" placeholder="••••••••" required/>
+          <button type="button" class="pwd-toggle" onclick="togglePwd('l-pwd',this)">👁</button>
+        </div>
+        <span class="field-err" id="l-pwd-err">Password required.</span>
+        <span class="forgot" onclick="handleForgot()">Forgot password?</span>
+      </div>
+      <button class="submit-btn" type="submit" id="loginBtn">SIGN IN →</button>
+      <div class="divider"><span>OR CONTINUE WITH</span></div>
+      <button type="button" class="google-btn" onclick="handleGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M44.5 20H24v8.5h11.7C34.2 33.6 29.6 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 6 1.1 8.1 3l6.2-6.2C34.9 5.1 29.8 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.6 0 20-7.9 20-21 0-1.3-.2-2.7-.5-4z"/></svg>
+        Google
+      </button>
+      <div class="toast" id="loginToast"></div>
+    </form>
+
+    <!-- ── REGISTER FORM ── -->
+    <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="r-name" placeholder="Rajesh Kumar" required/>
+        <span class="field-err" id="r-name-err">Name is required.</span>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="r-email" placeholder="your@email.com" required/>
+        <span class="field-err" id="r-email-err">Enter a valid email.</span>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="r-phone" placeholder="+91 98765 43210"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pwd-wrap">
+          <input type="password" id="r-pwd" placeholder="Min 8 characters" required oninput="checkStrength(this.value)"/>
+          <button type="button" class="pwd-toggle" onclick="togglePwd('r-pwd',this)">👁</button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <span class="field-err" id="r-pwd-err">Min 8 characters required.</span>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <div class="pwd-wrap">
+          <input type="password" id="r-pwd2" placeholder="••••••••" required/>
+          <button type="button" class="pwd-toggle" onclick="togglePwd('r-pwd2',this)">👁</button>
+        </div>
+        <span class="field-err" id="r-pwd2-err">Passwords do not match.</span>
+      </div>
+      <button class="submit-btn" type="submit" id="registerBtn">CREATE ACCOUNT →</button>
+      <div class="toast" id="registerToast"></div>
+    </form>
+
+  </div>
+</div>
+
+<script src="supabase.config.js"></script>
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('loginForm').classList.toggle('visible', tab==='login');
+  document.getElementById('registerForm').classList.toggle('visible', tab==='register');
+}
+
+function togglePwd(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type==='password') { inp.type='text'; btn.textContent='🙈'; }
+  else { inp.type='password'; btn.textContent='👁'; }
+}
+
+function checkStrength(val) {
+  const fill = document.getElementById('strengthFill');
+  let score = 0;
+  if (val.length>=8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const colors=['#ff4444','#ff8800','#ffaa00','#44cc88'];
+  fill.style.width=(score*25)+'%';
+  fill.style.background=colors[score-1]||'transparent';
+}
+
+function showToast(id, msg, type) {
+  const t = document.getElementById(id);
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+}
+
+function fieldErr(id, errId, show) {
+  const el = document.getElementById(id);
+  const er = document.getElementById(errId);
+  el.classList.toggle('err', show);
+  er.classList.toggle('show', show);
+  return show;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('l-email').value;
+  const pwd   = document.getElementById('l-pwd').value;
+  let ok = true;
+  if (!email.includes('@')) ok = fieldErr('l-email','l-email-err',true)||false; else fieldErr('l-email','l-email-err',false);
+  if (!pwd) ok = fieldErr('l-pwd','l-pwd-err',true)||false; else fieldErr('l-pwd','l-pwd-err',false);
+  if (!ok) return;
+
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'SIGNING IN…';
+
+  try {
+    const { data, error } = await Auth.signIn(email, pwd);
+    if (error) throw error;
+    showToast('loginToast', '✔ Signed in! Redirecting…', 'ok');
+    // Save session and redirect
+    localStorage.setItem('mtkg_user', JSON.stringify(data.user));
+    setTimeout(() => window.location.href = 'index.html', 1200);
+  } catch (err) {
+    showToast('loginToast', '✖ ' + (err.message || 'Sign in failed.'), 'fail');
+    btn.disabled = false; btn.textContent = 'SIGN IN →';
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const name  = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pwd   = document.getElementById('r-pwd').value;
+  const pwd2  = document.getElementById('r-pwd2').value;
+  let ok = true;
+  if (!name) ok = !fieldErr('r-name','r-name-err',true);       else fieldErr('r-name','r-name-err',false);
+  if (!email.includes('@')) ok = !fieldErr('r-email','r-email-err',true); else fieldErr('r-email','r-email-err',false);
+  if (pwd.length<8) ok = !fieldErr('r-pwd','r-pwd-err',true);  else fieldErr('r-pwd','r-pwd-err',false);
+  if (pwd!==pwd2)  ok = !fieldErr('r-pwd2','r-pwd2-err',true); else fieldErr('r-pwd2','r-pwd2-err',false);
+  if (!ok) return;
+
+  const btn = document.getElementById('registerBtn');
+  btn.disabled = true; btn.textContent = 'CREATING ACCOUNT…';
+
+  try {
+    const { data, error } = await Auth.signUp(email, pwd, name);
+    if (error) throw error;
+    showToast('registerToast', '✔ Account created! Check your email to verify.', 'ok');
+    btn.textContent = 'CHECK YOUR EMAIL';
+  } catch (err) {
+    showToast('registerToast', '✖ ' + (err.message || 'Registration failed.'), 'fail');
+    btn.disabled = false; btn.textContent = 'CREATE ACCOUNT →';
+  }
+}
+
+async function handleForgot() {
+  const email = document.getElementById('l-email').value.trim();
+  if (!email.includes('@')) { showToast('loginToast','Enter your email above first.','fail'); return; }
+  try {
+    const sb = await getSupabase();
+    await sb.auth.resetPasswordForEmail(email);
+    showToast('loginToast','✔ Reset link sent to '+email,'ok');
+  } catch(err) { showToast('loginToast','✖ '+err.message,'fail'); }
+}
+
+async function handleGoogle() {
+  try {
+    const sb = await getSupabase();
+    await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin+'/index.html' } });
+  } catch(err) { showToast('loginToast','✖ Google sign-in unavailable.','fail'); }
+}
+
+// If already logged in, redirect
+(async()=>{
+  const user = await Auth.getUser().catch(()=>null);
+  if (user) window.location.href='index.html';
+})();
+</script>
+</body>
+</html>

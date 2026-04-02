@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MTKGMIMIERAS – Industrial Welding Supply</title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Barlow+Condensed:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#0a0a0a;--surface:#111111;--card:#181818;
+      --border:#2a2a2a;--accent:#ff6b00;--accent2:#ffaa00;
+      --steel:#8fa3b1;--white:#f0ece4;--muted:#666;
+      --font-head:'Black Han Sans',sans-serif;
+      --font-body:'Barlow Condensed',sans-serif;
+      --font-mono:'Share Tech Mono',monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--white);font-family:var(--font-body);font-size:16px;overflow-x:hidden}
+
+    body::before{
+      content:'';position:fixed;inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events:none;z-index:9999;opacity:.4;
+    }
+
+    /* NAV */
+    nav{
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 4rem;height:70px;
+      background:rgba(10,10,10,.92);border-bottom:1px solid var(--border);
+      backdrop-filter:blur(12px);
+    }
+    .nav-logo{font-family:var(--font-head);font-size:1.6rem;letter-spacing:3px;color:var(--white);text-decoration:none}
+    .nav-logo span{color:var(--accent)}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{font-family:var(--font-body);font-weight:700;font-size:.9rem;letter-spacing:2px;text-transform:uppercase;color:var(--steel);text-decoration:none;transition:color .2s}
+    .nav-links a:hover{color:var(--accent)}
+    .nav-right{display:flex;align-items:center;gap:1rem}
+    .nav-auth{
+      font-family:var(--font-mono);font-size:.78rem;letter-spacing:2px;
+      color:var(--steel);text-decoration:none;padding:.4rem .8rem;
+      border:1px solid var(--border);transition:all .2s;
+    }
+    .nav-auth:hover{border-color:var(--accent);color:var(--accent)}
+    .nav-cart{
+      background:var(--accent);color:#000;border:none;
+      padding:.55rem 1.4rem;font-family:var(--font-body);font-weight:900;
+      font-size:.85rem;letter-spacing:2px;text-transform:uppercase;
+      cursor:pointer;transition:background .2s,transform .15s;
+    }
+    .nav-cart:hover{background:var(--accent2);transform:translateY(-1px)}
+
+    /* HERO */
+    .hero{
+      min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
+      align-items:center;padding:100px 4rem 4rem;
+      position:relative;overflow:hidden;
+    }
+    .hero::after{
+      content:'';position:absolute;right:-80px;top:50%;transform:translateY(-50%);
+      width:600px;height:600px;
+      background:radial-gradient(circle,rgba(255,107,0,.18) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .hero-text{z-index:1}
+    .hero-eyebrow{
+      font-family:var(--font-mono);font-size:.8rem;color:var(--accent);
+      letter-spacing:4px;text-transform:uppercase;margin-bottom:1.2rem;
+      display:flex;align-items:center;gap:.8rem;
+    }
+    .hero-eyebrow::before{content:'';display:block;width:36px;height:2px;background:var(--accent)}
+    .hero-title{font-family:var(--font-head);font-size:clamp(3.5rem,7vw,6.5rem);line-height:.95;letter-spacing:-1px;margin-bottom:1.5rem}
+    .hero-title .line2{color:var(--accent)}
+    .hero-desc{font-size:1.2rem;font-weight:400;color:var(--steel);line-height:1.6;max-width:440px;margin-bottom:2.5rem}
+    .hero-btns{display:flex;gap:1rem;flex-wrap:wrap}
+    .btn-primary{
+      background:var(--accent);color:#000;border:none;padding:.9rem 2.2rem;
+      font-family:var(--font-body);font-weight:900;font-size:1rem;letter-spacing:2px;
+      text-transform:uppercase;cursor:pointer;transition:background .2s,transform .15s;
+    }
+    .btn-primary:hover{background:var(--accent2);transform:translateY(-2px)}
+    .btn-outline{
+      background:transparent;color:var(--white);border:1.5px solid var(--border);
+      padding:.9rem 2.2rem;font-family:var(--font-body);font-weight:700;font-size:1rem;
+      letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:border-color .2s,color .2s;
+    }
+    .btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+
+    .hero-img-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+    .hero-img-wrap img{
+      width:100%;max-width:560px;border:2px solid var(--border);display:block;
+      filter:saturate(.85) contrast(1.05);animation:floatY 4s ease-in-out infinite;
+      object-fit:cover;height:420px;
+    }
+    .hero-badge{
+      position:absolute;bottom:30px;right:20px;background:var(--accent);color:#000;
+      font-family:var(--font-head);font-size:.95rem;padding:.6rem 1rem;letter-spacing:1px;
+    }
+    @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+    /* TICKER */
+    .ticker{background:var(--accent);padding:.6rem 0;overflow:hidden;white-space:nowrap}
+    .ticker-inner{
+      display:inline-block;animation:ticker 22s linear infinite;
+      font-family:var(--font-mono);font-size:.85rem;letter-spacing:2px;color:#000;font-weight:bold;
+    }
+    @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+    /* SECTIONS */
+    section{padding:6rem 4rem}
+    .section-label{font-family:var(--font-mono);font-size:.78rem;color:var(--accent);letter-spacing:4px;text-transform:uppercase;margin-bottom:.8rem}
+    .section-title{font-family:var(--font-head);font-size:clamp(2rem,4vw,3.2rem);line-height:1;letter-spacing:1px;margin-bottom:3rem}
+
+    /* CATEGORIES */
+    .cats{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5px}
+    .cat-card{background:var(--card);position:relative;overflow:hidden;cursor:pointer;aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:flex-end}
+    .cat-card img{
+      position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+      filter:brightness(.55) saturate(.7);transition:transform .6s ease,filter .4s;
+    }
+    .cat-card:hover img{transform:scale(1.06);filter:brightness(.7) saturate(.9)}
+    .cat-info{position:relative;z-index:1;padding:1.5rem;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+    .cat-info h3{font-family:var(--font-head);font-size:1.3rem;letter-spacing:1px;margin-bottom:.3rem}
+    .cat-info p{font-family:var(--font-mono);font-size:.75rem;color:var(--accent);letter-spacing:2px}
+    .cat-card::after{content:'';position:absolute;inset:0;border:2px solid transparent;transition:border-color .3s}
+    .cat-card:hover::after{border-color:var(--accent)}
+
+    /* PRODUCTS */
+    #products{background:var(--bg)}
+    .filter-bar{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2.5rem}
+    .filter-btn{
+      background:transparent;border:1.5px solid var(--border);color:var(--steel);
+      padding:.4rem 1.2rem;font-family:var(--font-body);font-weight:700;font-size:.85rem;
+      letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;
+    }
+    .filter-btn.active,.filter-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+
+    .product-card{
+      background:var(--card);border:1px solid var(--border);position:relative;overflow:hidden;
+      transition:border-color .3s,transform .3s;cursor:pointer;display:flex;flex-direction:column;
+    }
+    .product-card:hover{border-color:var(--accent);transform:translateY(-4px)}
+    .product-badge{
+      position:absolute;top:1rem;left:1rem;background:var(--accent);color:#000;
+      font-family:var(--font-mono);font-size:.7rem;font-weight:bold;
+      padding:.2rem .6rem;letter-spacing:1px;z-index:1;
+    }
+    /* ── FIXED PRODUCT IMAGE ── */
+    .product-img-wrap{
+      width:100%;aspect-ratio:4/3;overflow:hidden;position:relative;background:#111;
+    }
+    .product-img{
+      width:100%;height:100%;object-fit:cover;display:block;
+      filter:saturate(.8);transition:filter .3s,transform .4s;
+    }
+    .product-card:hover .product-img{filter:saturate(1.1);transform:scale(1.03)}
+    .img-fallback{
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      background:var(--surface);font-size:3rem;opacity:0;transition:opacity .2s;
+    }
+
+    .product-info{padding:1.4rem;flex:1;display:flex;flex-direction:column}
+    .product-brand{font-family:var(--font-mono);font-size:.7rem;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:.3rem}
+    .product-name{font-family:var(--font-head);font-size:1.2rem;line-height:1.1;margin-bottom:.6rem}
+    .product-specs{font-size:.85rem;color:var(--muted);line-height:1.5;margin-bottom:1rem;flex:1}
+    .product-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:1rem;margin-top:auto}
+    .product-price{font-family:var(--font-head);font-size:1.5rem;color:var(--accent2)}
+    .product-price span{font-family:var(--font-mono);font-size:.75rem;color:var(--muted);text-decoration:line-through;display:block;line-height:1}
+    .add-btn{
+      background:var(--accent);border:none;color:#000;width:42px;height:42px;
+      font-size:1.5rem;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      transition:background .2s,transform .15s;
+    }
+    .add-btn:hover{background:var(--accent2);transform:scale(1.1)}
+
+    /* FEATURES */
+    .features{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+    .feat-item{padding:2.5rem 2rem;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:.8rem}
+    .feat-item:last-child{border-right:none}
+    .feat-icon{font-size:2rem;line-height:1}
+    .feat-item h4{font-family:var(--font-head);font-size:1.1rem;letter-spacing:1px}
+    .feat-item p{font-size:.9rem;color:var(--steel);line-height:1.5}
+
+    /* PROMO */
+    .promo{
+      background:var(--accent);color:#000;padding:5rem 4rem;
+      display:grid;grid-template-columns:1fr auto;align-items:center;gap:3rem;
+    }
+    .promo-text h2{font-family:var(--font-head);font-size:clamp(2rem,4vw,3rem);line-height:1;margin-bottom:.8rem}
+    .promo-text p{font-family:var(--font-body);font-size:1.1rem;font-weight:600;opacity:.8}
+    .promo-btn{
+      background:#000;color:var(--accent);border:none;padding:1rem 2.5rem;
+      font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s;
+    }
+    .promo-btn:hover{background:var(--white);color:#000}
+
+    /* REVIEWS */
+    #reviews{background:var(--bg)}
+    .review-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+    .review-card{background:var(--card);border:1px solid var(--border);padding:2rem}
+    .stars{color:var(--accent2);font-size:1rem;margin-bottom:1rem}
+    .review-text{font-size:1rem;line-height:1.6;color:var(--steel);margin-bottom:1.5rem;font-style:italic}
+    .reviewer{display:flex;align-items:center;gap:1rem}
+    .reviewer-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--accent)}
+    .reviewer-name{font-family:var(--font-head);font-size:1rem}
+    .reviewer-role{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);letter-spacing:1px}
+
+    /* NEWSLETTER */
+    .newsletter{background:var(--surface);border-top:1px solid var(--border);text-align:center;padding:5rem 4rem}
+    .newsletter h2{font-family:var(--font-head);font-size:clamp(2rem,4vw,2.8rem);margin-bottom:.8rem}
+    .newsletter p{color:var(--steel);font-size:1.1rem;margin-bottom:2rem}
+    .nl-form{display:flex;max-width:480px;margin:0 auto;gap:0}
+    .nl-form input{
+      flex:1;background:var(--card);border:1.5px solid var(--border);border-right:none;
+      padding:.85rem 1.2rem;color:var(--white);font-family:var(--font-body);font-size:1rem;
+      outline:none;transition:border-color .2s;
+    }
+    .nl-form input:focus{border-color:var(--accent)}
+    .nl-form button{
+      background:var(--accent);border:none;color:#000;padding:.85rem 1.8rem;
+      font-family:var(--font-head);font-size:1rem;letter-spacing:1px;cursor:pointer;transition:background .2s;
+    }
+    .nl-form button:hover{background:var(--accent2)}
+
+    /* FOOTER */
+    footer{background:#000;border-top:1px solid var(--border);padding:4rem 4rem 2rem}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+    .footer-brand .nav-logo{font-size:1.3rem;display:block;margin-bottom:1rem}
+    .footer-brand p{font-size:.9rem;color:var(--muted);line-height:1.6;max-width:260px}
+    .footer-col h5{font-family:var(--font-head);font-size:1rem;letter-spacing:2px;margin-bottom:1.2rem}
+    .footer-col ul{list-style:none}
+    .footer-col li{margin-bottom:.6rem}
+    .footer-col a{color:var(--muted);text-decoration:none;font-size:.9rem;transition:color .2s}
+    .footer-col a:hover{color:var(--accent)}
+    .footer-bottom{border-top:1px solid var(--border);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:.75rem;color:var(--muted)}
+
+    /* CART DRAWER */
+    .cart-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;
+      opacity:0;pointer-events:none;transition:opacity .3s;
+    }
+    .cart-overlay.open{opacity:1;pointer-events:all}
+    .cart-drawer{
+      position:fixed;right:0;top:0;bottom:0;width:420px;max-width:100vw;
+      background:var(--surface);border-left:1px solid var(--border);
+      z-index:201;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);
+      display:flex;flex-direction:column;
+    }
+    .cart-drawer.open{transform:translateX(0)}
+    .cart-drawer-head{
+      padding:1.5rem;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .cart-drawer-head h3{font-family:var(--font-head);font-size:1.2rem;letter-spacing:2px}
+    .close-cart{background:none;border:none;color:var(--muted);font-size:1.5rem;cursor:pointer;transition:color .2s}
+    .close-cart:hover{color:var(--white)}
+    .cart-items{flex:1;overflow-y:auto;padding:1rem 1.5rem}
+    .cart-item{display:flex;gap:1rem;align-items:center;padding:.9rem 0;border-bottom:1px solid var(--border)}
+    .ci-img{width:60px;height:48px;object-fit:cover;filter:saturate(.7);border:1px solid var(--border);flex-shrink:0}
+    .ci-info{flex:1}
+    .ci-name{font-family:var(--font-head);font-size:.9rem;margin-bottom:.2rem}
+    .ci-price{font-family:var(--font-mono);font-size:.8rem;color:var(--accent2)}
+    .ci-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;transition:color .2s}
+    .ci-remove:hover{color:var(--err,#ff4444)}
+    .cart-empty{text-align:center;padding:3rem;font-family:var(--font-mono);font-size:.85rem;color:var(--muted);letter-spacing:2px}
+    .cart-footer{padding:1.5rem;border-top:1px solid var(--border)}
+    .cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}
+    .cart-total span:first-child{font-family:var(--font-mono);font-size:.8rem;color:var(--muted);letter-spacing:2px}
+    .cart-total span:last-child{font-family:var(--font-head);font-size:1.4rem;color:var(--accent2)}
+    .checkout-btn{
+      width:100%;background:var(--accent);border:none;color:#000;
+      font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px;
+      padding:1rem;cursor:pointer;transition:background .2s;
+    }
+    .checkout-btn:hover{background:var(--accent2)}
+
+    /* TOAST */
+    #toast{
+      position:fixed;bottom:2rem;right:2rem;background:var(--accent);color:#000;
+      padding:1rem 1.8rem;font-family:var(--font-head);font-size:1rem;letter-spacing:1px;
+      transform:translateX(200%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);z-index:9999;
+    }
+    #toast.show{transform:translateX(0)}
+
+    /* RESPONSIVE */
+    @media(max-width:1000px){
+      .hero{grid-template-columns:1fr;padding:100px 2rem 3rem}
+      .hero-img-wrap{display:none}
+      .cat-grid{grid-template-columns:1fr 1fr}
+      .product-grid{grid-template-columns:1fr 1fr}
+      .feat-grid{grid-template-columns:1fr 1fr}
+      .feat-item{border-bottom:1px solid var(--border)}
+      .review-grid{grid-template-columns:1fr}
+      .footer-grid{grid-template-columns:1fr 1fr}
+      nav{padding:0 1.5rem}
+      .nav-links{display:none}
+      section{padding:4rem 2rem}
+      .promo{grid-template-columns:1fr}
+      .cart-drawer{width:100vw}
+    }
+    @media(max-width:600px){
+      .cat-grid,.product-grid,.feat-grid,.footer-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="nav-logo">MTK<span>G</span>MIMIERAS</a>
+  <ul class="nav-links">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="auth.html" class="nav-auth" id="authLink">SIGN IN</a>
+    <button class="nav-cart" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">Industrial Grade Equipment</div>
+    <h1 class="hero-title">WELD<br/><span class="line2">LIKE A</span><br/>TITAN.</h1>
+    <p class="hero-desc">Professional welding machines for fabricators, machinists, and industrial pros. Built to outlast the toughest conditions on the planet.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+      <button class="btn-outline" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">Browse Categories</button>
+    </div>
+  </div>
+  <div class="hero-img-wrap">
+    <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=700&q=85&fit=crop&crop=center" alt="Industrial Welder at Work" loading="eager"/>
+    <div class="hero-badge">INDUSTRIAL GRADE</div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    ⚡ FREE SHIPPING ON ORDERS OVER ₹25,000 &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ PROFESSIONAL GRADE MACHINES &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ 5-YEAR WARRANTY &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ SAME DAY DISPATCH &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ ISO 9001 CERTIFIED &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ FREE SHIPPING ON ORDERS OVER ₹25,000 &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ PROFESSIONAL GRADE MACHINES &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ 5-YEAR WARRANTY &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ SAME DAY DISPATCH &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ ISO 9001 CERTIFIED &nbsp;&nbsp;|&nbsp;&nbsp;
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="cats" id="categories">
+  <div class="section-label">Browse By Type</div>
+  <h2 class="section-title">CATEGORIES</h2>
+  <div class="cat-grid">
+    <div class="cat-card" onclick="setFilter(null,'mig')">
+      <img src="https://images.unsplash.com/photo-1565800576289-e0344b62e50a?w=500&h=700&fit=crop&q=85" alt="MIG Welding" loading="lazy"/>
+      <div class="cat-info"><h3>MIG WELDERS</h3><p>24 Products →</p></div>
+    </div>
+    <div class="cat-card" onclick="setFilter(null,'tig')">
+      <img src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=500&h=700&fit=crop&q=85" alt="TIG Welding" loading="lazy"/>
+      <div class="cat-info"><h3>TIG WELDERS</h3><p>18 Products →</p></div>
+    </div>
+    <div class="cat-card" onclick="setFilter(null,'arc')">
+      <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=500&h=700&fit=crop&q=85" alt="Arc Welding" loading="lazy"/>
+      <div class="cat-info"><h3>ARC WELDERS</h3><p>31 Products →</p></div>
+    </div>
+    <div class="cat-card" onclick="setFilter(null,'plasma')">
+      <img src="https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=500&h=700&fit=crop&q=85" alt="Plasma Cutter" loading="lazy"/>
+      <div class="cat-info"><h3>PLASMA CUTTERS</h3><p>12 Products →</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-label">Our Selection</div>
+  <h2 class="section-title">FEATURED MACHINES</h2>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter(this,'all')">All</button>
+    <button class="filter-btn" onclick="setFilter(this,'mig')">MIG</button>
+    <button class="filter-btn" onclick="setFilter(this,'tig')">TIG</button>
+    <button class="filter-btn" onclick="setFilter(this,'arc')">ARC</button>
+    <button class="filter-btn" onclick="setFilter(this,'plasma')">PLASMA</button>
+  </div>
+  <div class="product-grid" id="productGrid">
+
+    <div class="product-card" data-type="mig">
+      <div class="product-badge">BESTSELLER</div>
+      <div class="product-img-wrap">
+        <img class="product-img" src="https://images.unsplash.com/photo-1565800576289-e0344b62e50a?w=600&h=450&fit=crop&q=85" alt="MIG 250 Pro" loading="lazy" onerror="this.closest('.product-img-wrap').querySelector('.img-fallback').style.opacity='1';this.style.display='none'"/>
+        <div class="img-fallback">⚙️</div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Lincoln Electric</div>
+        <h3 class="product-name">MIG-250 PRO SERIES</h3>
+        <p class="product-specs">250A Output · IGBT Inverter · Synergic Control · 230V/1Ph · 10kg Spool Capacity</p>
+        <div class="product-footer">
+          <div class="product-price"><span>₹68,500</span>₹54,999</div>
+          <button class="add-btn" onclick="addToCart({name:'MIG-250 PRO SERIES',price:54999,oldPrice:68500,img:'https://images.unsplash.com/photo-1565800576289-e0344b62e50a?w=120&q=60'})">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-type="tig">
+      <div class="product-badge" style="background:#ffaa00">NEW</div>
+      <div class="product-img-wrap">
+        <img class="product-img" src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=600&h=450&fit=crop&q=85" alt="TIG 200 AC/DC" loading="lazy" onerror="this.closest('.product-img-wrap').querySelector('.img-fallback').style.opacity='1';this.style.display='none'"/>
+        <div class="img-fallback">🔧</div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Miller Electric</div>
+        <h3 class="product-name">TIG-200 AC/DC PULSE</h3>
+        <p class="product-specs">200A AC/DC · HF Start · Pulse Control · Aluminium & Steel · Digital Display</p>
+        <div class="product-footer">
+          <div class="product-price"><span>₹92,000</span>₹78,500</div>
+          <button class="add-btn" onclick="addToCart({name:'TIG-200 AC/DC PULSE',price:78500,oldPrice:92000,img:'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=120&q=60'})">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-type="arc">
+      <div class="product-img-wrap">
+        <img class="product-img" src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=600&h=450&fit=crop&q=85" alt="ARC 400 Inverter" loading="lazy" onerror="this.closest('.product-img-wrap').querySelector('.img-fallback').style.opacity='1';this.style.display='none'"/>
+        <div class="img-fallback">⚡</div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">ESAB</div>
+        <h3 class="product-name">ARC-400 HEAVY DUTY</h3>
+        <p class="product-specs">400A Output · 3-Phase Input · Duty Cycle 60% · MMA/Stick · Anti-Stick Feature</p>
+        <div class="product-footer">
+          <div class="product-price">₹38,999</div>
+          <button class="add-btn" onclick="addToCart({name:'ARC-400 HEAVY DUTY',price:38999,img:'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=120&q=60'})">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-type="plasma">
+      <div class="product-badge">HOT DEAL</div>
+      <div class="product-img-wrap">
+        <img class="product-img" src="https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=600&h=450&fit=crop&q=85" alt="Plasma Cutter 60A" loading="lazy" onerror="this.closest('.product-img-wrap').querySelector('.img-fallback').style.opacity='1';this.style.display='none'"/>
+        <div class="img-fallback">🔥</div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Hypertherm</div>
+        <h3 class="product-name">POWERMAX 60A CUT</h3>
+        <p class="product-specs">60A Plasma · 20mm Cut Capacity · Air Cooled · Pilot Arc · CNC Interface Ready</p>
+        <div class="product-footer">
+          <div class="product-price"><span>₹1,20,000</span>₹98,000</div>
+          <button class="add-btn" onclick="addToCart({name:'POWERMAX 60A CUT',price:98000,oldPrice:120000,img:'https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=120&q=60'})">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-type="mig">
+      <div class="product-img-wrap">
+        <img class="product-img" src="https://images.unsplash.com/photo-1590959651373-a281d660a1da?w=600&h=450&fit=crop&q=85" alt="MIG 180 Compact" loading="lazy" onerror="this.closest('.product-img-wrap').querySelector('.img-fallback').style.opacity='1';this.style.display='none'"/>
+        <div class="img-fallback">⚙️</div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Kemppi</div>
+        <h3 class="product-name">MIG-180 COMPACT</h3>
+        <p class="product-specs">180A · Single Phase · Lightweight 8kg · Wire Feed Speed Control · 2-4T Mode</p>
+        <div class="product-footer">
+          <div class="product-price"><span>₹42,000</span>₹34,500</div>
+          <button class="add-btn" onclick="addToCart({name:'MIG-180 COMPACT',price:34500,oldPrice:42000,img:'https://images.unsplash.com/photo-1590959651373-a281d660a1da?w=120&q=60'})">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-type="tig">
+      <div class="product-badge" style="background:#ffaa00">PRO PICK</div>
+      <div class="product-img-wrap">
+        <img class="product-img" src="https://images.unsplash.com/photo-1563674693-a2fec6e0a703?w=600&h=450&fit=crop&q=85" alt="TIG 315 Advanced" loading="lazy" onerror="this.closest('.product-img-wrap').querySelector('.img-fallback').style.opacity='1';this.style.display='none'"/>
+        <div class="img-fallback">🏭</div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Fronius</div>
+        <h3 class="product-name">TIG-315 ADVANCED DC</h3>
+        <p class="product-specs">315A DC · Water/Air Cooled · JobMaster Touch · 500Hz Pulse · 3-Phase</p>
+        <div class="product-footer">
+          <div class="product-price"><span>₹2,15,000</span>₹1,89,000</div>
+          <button class="add-btn" onclick="addToCart({name:'TIG-315 ADVANCED DC',price:189000,oldPrice:215000,img:'https://images.unsplash.com/photo-1563674693-a2fec6e0a703?w=120&q=60'})">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FEATURE STRIP -->
+<div class="features">
+  <div class="feat-grid">
+    <div class="feat-item"><div class="feat-icon">🚚</div><h4>FREE SHIPPING</h4><p>On all orders above ₹25,000 across India. Fast 2-3 day delivery.</p></div>
+    <div class="feat-item"><div class="feat-icon">🛡️</div><h4>5-YEAR WARRANTY</h4><p>Every machine is backed by a full 5-year manufacturer warranty.</p></div>
+    <div class="feat-item"><div class="feat-icon">🔧</div><h4>EXPERT SUPPORT</h4><p>Our certified welding engineers are on-call to assist you 24/7.</p></div>
+    <div class="feat-item"><div class="feat-icon">🔄</div><h4>EASY RETURNS</h4><p>30-day no-questions return policy on all products in original condition.</p></div>
+  </div>
+</div>
+
+<!-- PROMO BANNER -->
+<div class="promo">
+  <div class="promo-text">
+    <h2>UP TO 30% OFF ON BULK ORDERS</h2>
+    <p>Order 5+ machines and unlock exclusive industrial pricing. Valid this month only.</p>
+  </div>
+  <button class="promo-btn" onclick="showToast('Bulk enquiry sent! We\'ll contact you within 24hrs.')">GET BULK QUOTE</button>
+</div>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="section-label">What Pros Say</div>
+  <h2 class="section-title">CUSTOMER REVIEWS</h2>
+  <div class="review-grid">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"The MIG-250 Pro is an absolute beast. Welds through 10mm plate effortlessly. We've ordered six units for our fabrication yard."</p>
+      <div class="reviewer">
+        <img class="reviewer-avatar" src="https://i.pravatar.cc/100?img=12" alt="Reviewer"/>
+        <div><div class="reviewer-name">Rajesh Kumar</div><div class="reviewer-role">Lead Fabricator, Chennai Steel Works</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"TIG-200 AC/DC is phenomenal for aluminium boat building. The pulse control is incredibly smooth. MTKGMIMIERAS delivered in 2 days!"</p>
+      <div class="reviewer">
+        <img class="reviewer-avatar" src="https://i.pravatar.cc/100?img=33" alt="Reviewer"/>
+        <div><div class="reviewer-name">Anbu Selvam</div><div class="reviewer-role">Marine Fabricator, Kochi</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★☆</div>
+      <p class="review-text">"Best prices in the country for Hypertherm plasma cutters. Support team helped me choose the right amperage for my job shop."</p>
+      <div class="reviewer">
+        <img class="reviewer-avatar" src="https://i.pravatar.cc/100?img=57" alt="Reviewer"/>
+        <div><div class="reviewer-name">Priya Mohan</div><div class="reviewer-role">Workshop Owner, Coimbatore</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter" id="contact">
+  <div class="section-label">Stay Connected</div>
+  <h2>GET EXCLUSIVE DEALS</h2>
+  <p>Subscribe for new arrivals, flash sales and welding tips from the pros.</p>
+  <div class="nl-form">
+    <input type="email" placeholder="your@email.com" id="nlEmail"/>
+    <button onclick="subscribe()">SUBSCRIBE</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">MTK<span style="color:var(--accent)">G</span>MIMIERAS</a>
+      <p>India's premier destination for professional-grade welding machines and industrial cutting equipment since 2010.</p>
+    </div>
+    <div class="footer-col">
+      <h5>PRODUCTS</h5>
+      <ul>
+        <li><a href="#products">MIG Welders</a></li>
+        <li><a href="#products">TIG Welders</a></li>
+        <li><a href="#products">ARC / MMA</a></li>
+        <li><a href="#products">Plasma Cutters</a></li>
+        <li><a href="#products">Accessories</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>COMPANY</h5>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Dealers</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>SUPPORT</h5>
+      <ul>
+        <li><a href="order-status.html">Track Order</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Warranty</a></li>
+        <li><a href="#">Service Centres</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 MTKGMIMIERAS INDUSTRIAL SUPPLY. ALL RIGHTS RESERVED.</span>
+    <span>COIMBATORE · CHENNAI · MUMBAI · BENGALURU</span>
+  </div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-head">
+    <h3>🛒 CART</h3>
+    <button class="close-cart" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>TOTAL</span>
+      <span id="cartTotal">₹0</span>
+    </div>
+    <button class="checkout-btn" onclick="goCheckout()">PROCEED TO CHECKOUT →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script src="supabase.config.js"></script>
+<script>
+// ── CART STATE ───────────────────────────────────────────────
+let cart = JSON.parse(localStorage.getItem('mtkg_cart') || '[]');
+
+function saveCart() { localStorage.setItem('mtkg_cart', JSON.stringify(cart)); }
+
+function addToCart(item) {
+  const existing = cart.find(i=>i.name===item.name);
+  if (existing) existing.qty = (existing.qty||1)+1;
+  else cart.push({...item, qty:1});
+  saveCart();
+  renderCart();
+  openCart();
+  showToast(item.name.substring(0,20)+'… added to cart!');
+}
+
+function removeFromCart(idx) {
+  cart.splice(idx,1);
+  saveCart();
+  renderCart();
+}
+
+function renderCart() {
+  const count = cart.reduce((s,i)=>s+(i.qty||1),0);
+  document.getElementById('cartCount').textContent = count;
+
+  const container = document.getElementById('cartItems');
+  if (!cart.length) {
+    container.innerHTML='<div class="cart-empty">YOUR CART IS EMPTY<br/>ADD SOME MACHINES!</div>';
+    document.getElementById('cartTotal').textContent='₹0';
+    return;
+  }
+
+  let total = 0;
+  container.innerHTML = cart.map((item,i)=>{
+    const sub = item.price*(item.qty||1);
+    total += sub;
+    return `<div class="cart-item">
+      <img class="ci-img" src="${item.img}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=80&q=60'"/>
+      <div class="ci-info">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-price">₹${item.price.toLocaleString('en-IN')} × ${item.qty||1}</div>
+      </div>
+      <button class="ci-remove" onclick="removeFromCart(${i})">✕</button>
+    </div>`;
+  }).join('');
+  document.getElementById('cartTotal').textContent = '₹'+total.toLocaleString('en-IN');
+}
+
+function openCart()  { document.getElementById('cartOverlay').classList.add('open'); document.getElementById('cartDrawer').classList.add('open'); }
+function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); document.getElementById('cartDrawer').classList.remove('open'); }
+
+function goCheckout() {
+  saveCart();
+  window.location.href='checkout.html';
+}
+
+// ── FILTER ───────────────────────────────────────────────────
+function setFilter(btn, type) {
+  if (btn) {
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  document.querySelectorAll('.product-card').forEach(card=>{
+    card.style.display = (type==='all'||card.dataset.type===type)?'flex':'none';
+  });
+  if (type!=='all') document.getElementById('products').scrollIntoView({behavior:'smooth'});
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function subscribe() {
+  const v=document.getElementById('nlEmail').value;
+  if (v&&v.includes('@')) { showToast('Subscribed! Welcome to MTKGMIMIERAS.'); document.getElementById('nlEmail').value=''; }
+  else showToast('Please enter a valid email.');
+}
+
+// ── AUTH LINK ─────────────────────────────────────────────────
+(async()=>{
+  try {
+    const user = await Auth.getUser();
+    if (user) {
+      const link = document.getElementById('authLink');
+      link.textContent = 'MY ACCOUNT';
+      link.href = '#';
+      link.onclick = async(e)=>{ e.preventDefault(); await Auth.signOut(); location.reload(); };
+    }
+  } catch(e){}
+})();
+
+// ── ENTRANCE ANIMATIONS ───────────────────────────────────────
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}
+  });
+},{threshold:0.1});
+document.querySelectorAll('.product-card,.review-card,.feat-item,.cat-card').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(24px)';
+  el.style.transition='opacity .5s ease,transform .5s ease';
+  observer.observe(el);
+});
+
+// Init cart render
+renderCart();
+</script>
+</body>
+</html>
